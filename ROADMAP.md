@@ -11,6 +11,10 @@
 - **選択と作用を混同しない**：KJ・Constellation・Document Readerの固定対象、問い、Context Pack、最新のSourceとGrantを区別し、AIの提案が別対象へ無断適用されないようにする。
 - **複雑さを抑える**：SUIの基本ビューは探索のために使い、分野固有のフォームや機能は必要に応じてTEIで生成する。新たな承認Hostや第二の情報正本は作らない。
 
+**2026-11-29の横断整理**：TEIの[Everything is Data #2619](https://github.com/hat47x/tei-platform/issues/2619)、[既存資産との共存 #4191](https://github.com/hat47x/tei-platform/issues/4191)、[多言語表示 #1551](https://github.com/hat47x/tei-platform/issues/1551)、[Desktopセルフビルド #4583](https://github.com/hat47x/tei-platform/issues/4583)の最新の設計・証拠を確認し、[再構築計画の第13〜14節](01_Plans/sui_tei_reconstruction_distillation_plan.md)へ、標準記録からTEIの型付き機能・Query・Native SQL・個別Operatorまでの拡張、AIによる案件別構成の提案、既存Repo内再構成と新Repo移植の比較条件を統合しました。
+
+再開時には「一件のRepositoryリンク→TEIのモデル要素の参照→Fieldを一つ追加→生成UIから正式保存→別Readerで再読→Markdown Export」の**同一作業**で、定義変更と実装・保守の負担を比較します。先行して新Repoや汎用DB、承認Hostを設置するのではなく、TEIで一つの実保存・再読が成立するところを最初の技術的な判定点とします。
+
 **旧版の保守Issueと以下の実装記録は、次期版の着手順とは異なります。** 旧方式による新機能実装は原則凍結し、再開後の採否は上記の縦断検証と実利用に従って決めます。
 
 旧SUIが受理した価値の定義と、当時の証拠の状態は、[ADR-0089](01_Plans/adr/ADR-0089-product-value-canon.md) に記録されています。
