@@ -174,6 +174,14 @@ TEI Studioの[Source現在性検証 #4583](https://github.com/hat47x/tei-platfor
 
 次期SUIで優先する一つの縦断は、Repositoryリンク→要素と参照関係を一部だけ展開→元資料へ復帰→SUIで改修の問いを記録→SHO／TEIへ限定的な編集案として渡す→Source現在性・Writer・別Reader・Exportを独立に確認する、という流れである。詳細な実証条件は[TEI再構築計画第15節](sui_tei_reconstruction_distillation_plan.md)に置き、二重の進捗台帳は作らない。
 
+### 意味IDの欠落・静的な「未使用」判定に引きずられない
+
+TEIの[三要素モデル検証 #6113](https://github.com/hat47x/tei-platform/issues/6113)では、派生した関係表でRelation IDが残らないこと、Data Relationで参照される対象も一方の集計では「未使用」と表示されること、未知入力が黙って落ちることなどが報告された。**SUI側のRepository検索やConstellationは、そのような読取Projectionを無条件に確定済みの意味関係へ変換しない。**
+
+最初の探索用Fixtureには、同名二ノードと同方向の平行二辺（各辺のIDを別にする）、別Sourceだが同一Content、同じDataが関係上の依存先だがFunctionから呼ばれていない例を含める。取得・表示・Export・原資料への復帰で、各要素の同一性と**関係の根拠**がどこまで残るかを比較する。失われた場合は明示的なLossとして示し、「SUI側で仮のIDを生成したから元のRelationを特定できた」とは主張しない。
+
+この検証は[再構築計画の二つの価値軸と負例](sui_tei_reconstruction_distillation_plan.md)の情報統合側の独立した研究であり、TEI正式Writerの成立前にも設計・Fixture化できる。一方、編集・保存の実受理は従来の技術ゲートに従う。
+
 ## 11. 将来の採否と停止条件
 
 Repositoryのリンク登録、モデル要素へのドリルダウン、改修案の作成、成果物の参照は同じ道筋で使う。各段階で本当に発想と改修に価値があるかを確認し、単なる索引の規模や解析した要素数を成功指標にしない。

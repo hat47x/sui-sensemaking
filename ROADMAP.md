@@ -23,6 +23,10 @@
 
 ライフログの時間モデルについては[将来構想§4](01_Plans/sui_lifelog_extensible_information_vision.md)で、[TEI PR #6353](https://github.com/hat47x/tei-platform/pull/6353)の暦日Queryの限定進展を踏まえ、**暦日・日時・期間・曖昧な記憶**を分離しました。保存元の時間精度と値の欠落を維持するための要件であり、時系列機能の実装完了を意味しません。
 
+**2026-11-30追補：価値と技術ゲートの区別。** [再構築計画第16節](01_Plans/sui_tei_reconstruction_distillation_plan.md)で、SUIの**意味形成（SUI-V）**、**異種情報統合（SUI-I）**、両者を横断する**判断の自律性**を独立に評価する方針を整理しました。読み取りだけで調査できる価値は、TEIのWriter完成を待たずに小さなFixtureと対照手作業で比較します。一方、生成版SUIの実保存・再読・外部Effectを受理する条件は緩めません。
+
+また、[TEI #6113](https://github.com/hat47x/tei-platform/issues/6113)で見つかった未知入力の脱落・Relation ID欠落・「未使用」の定義差を、[Repository探索構想](01_Plans/sui_repository_source_exploration_vision.md)の負例へ反映しました。[TEI PR #6360](https://github.com/hat47x/tei-platform/pull/6360)が示す、テスト名の不一致でも実行コマンドが成功扱いになる問題も、次期SUIの検証では**対象試験が実際に選択・実行された証拠を残す**条件として扱います。
+
 **旧版の保守Issueと以下の実装記録は、次期版の着手順とは異なります。** 旧方式による新機能実装は原則凍結し、再開後の採否は上記の縦断検証と実利用に従って決めます。
 
 旧SUIが受理した価値の定義と、当時の証拠の状態は、[ADR-0089](01_Plans/adr/ADR-0089-product-value-canon.md) に記録されています。
