@@ -174,6 +174,22 @@ TEI Studioの[Source現在性検証 #4583](https://github.com/hat47x/tei-platfor
 
 次期SUIで優先する一つの縦断は、Repositoryリンク→要素と参照関係を一部だけ展開→元資料へ復帰→SUIで改修の問いを記録→SHO／TEIへ限定的な編集案として渡す→Source現在性・Writer・別Reader・Exportを独立に確認する、という流れである。詳細な実証条件は[TEI再構築計画第15節](sui_tei_reconstruction_distillation_plan.md)に置き、二重の進捗台帳は作らない。
 
+### 宣言された直接Readと、完全な変更影響を区別する
+
+TEIの[Rule直接Readの型付き投影 PR #6364](https://github.com/hat47x/tei-platform/pull/6364)では、Ruleに宣言されたAttribute参照とLiteralを区別し、既存Source Indexの**Rule定義位置**へ結び付ける限定的な実装が進んでいる。2026年11月30日時点では未マージのPRで、参照WorkspaceをLoadして実Source Indexに結び付ける試験コードが追加された段階である。Product Reader／CIの合格、各入力の厳密なSource Span、実際のDB Readや完全な影響閉包が証明されたわけではない。
+
+次期SUIでは、依存を単に「関係がある」という線にせず、**何を根拠に、どの範囲まで分かったか**で区別する。
+
+| 探索で得る関係 | 利用者に説明すること | 主張しないこと |
+| --- | --- | --- |
+| Ruleの宣言済み直接Read | 対象Rule、参照したAttribute、Literalとの区別、Source Indexで確認した定義位置、観測版 | Literalをデータ参照とみなすこと、各入力の未確認Spanを捏造すること |
+| Query・Native SQL・Providerの依存候補 | Sourceに現れたQueryやOperator、解析できた部分、Opaque／未解析の範囲 | SELECTで返していない列は使っていない、依存関係がすべて閉じた、と断定すること |
+| 実行時の読取・変更影響 | 対応する実行記録・対象Source・実取得集合がある場合のみ別の根拠として提示 | 宣言済みの辺だけで、実DBを読んだことや本番への影響を証明すること |
+
+最初のFixtureは、(a)一つのRuleにAttribute参照と型付きLiteralが混在、(b)別のRuleが同名のAttributeを別Sourceから参照、(c)Query内部の非出力列やSQLの`EXISTS`条件が取得集合に影響、(d)Source IndexのRule定義位置だけは分かるが入力Spanは分からない、(e)取得後にSourceが更新される、という組合せとする。
+
+SUIのKJ・Constellationには**確定した直接参照**と**未調査の依存範囲**を併せて示し、後者を「関係なし」に変換しない。TEI #988／#2387／#1127等のOwnerに属する正式な依存解析・SQL意味解析を、SUI側に重複実装しない。ここで価値を検証するのは、改修前に調査すべき箇所を発見しやすくなるか、元Sourceへ戻って判断を修正できるかである。
+
 ### 意味IDの欠落・静的な「未使用」判定に引きずられない
 
 TEIの[三要素モデル検証 #6113](https://github.com/hat47x/tei-platform/issues/6113)では、派生した関係表でRelation IDが残らないこと、Data Relationで参照される対象も一方の集計では「未使用」と表示されること、未知入力が黙って落ちることなどが報告された。**SUI側のRepository検索やConstellationは、そのような読取Projectionを無条件に確定済みの意味関係へ変換しない。**
