@@ -333,6 +333,31 @@ TEI #6105が示す「参照未検出は未使用の証拠ではない」とい�
 - 情報のコピーや別Repoでの独立した改修を許し、同一性や派生が未確定なら候補を残す。独立した文書を無理に統合しない。
 - SUIのTypeScript/Python中心の機能追加凍結は維持。SHOやTEI側で部分実証が進んでも、SUIの旧方式の新機能開発を再開しない。
 
+### 15.5 最小の越境受入票：情報を渡しただけで完了扱いしない
+
+[SHO PR #54](https://github.com/hat47x/sho-composer/pull/54)の現行コミット`3dda32a2dcd8502d17fe57183ff9a04699cb8cd9`には、実TEI CLI・実SHO CLIを同一試行で呼ぶ合成テストを含む9本のWorkflowがあり、2026-11-30時点でいずれもsuccessを確認できた。これは**実プロセス同士の限定的な受渡しと検査が進んだ**という証拠であって、SUIから正式TEI Writerまでつながったこと、実Windows上のTEI Studio Writer、人が意味を受理したことを証明しない。
+
+次期SUIの試験では、別々のログを後から寄せ集めるのではなく、一件の問いから始まる同一試行の中で**何を観測し、何を渡し、何が本当に反映されたか**を記録する。以下は**検証用の記録項目**であり、新しい共通Envelope／保存Schema／横断正本の採用ではない。
+
+| 検証境界 | 受渡しと記録の最小条件 | 必ず区別する結果 |
+| --- | --- | --- |
+| **SUIでの選択** | Source URL、許可されたScope、取得状態、固定Ref／観測Revision、選択したItem・モデル要素、問い | Canvas上の表示とSource正本。Pinと外部送信許可 |
+| **SUI→Harness／SHO** | 明示的に選んだ引用・元資料へ戻る位置、対象版、開示可能な範囲、生成候補 | 送出と相手側の実受領。AIの推測と原文 |
+| **SHO編集候補** | Editor URI／document version、selection range、原文byte・候補Patch、dirty／closed／stale | 実エディタ選択と保存対象。元文が未保存なら自動保存しない |
+| **SHO→TEI** | TEI意味ID、Source位置／元byte／Snapshot、変更意図、期待する差分、Providerが実際に受けた入力 | Preview候補と正式Writerの実受理。選択位置とWriter Grant |
+| **TEI保存と検証** | 現在Grant、正式Accept／Operation ID、適用結果、別Processからの再読、Source Revision | 結果不明と失敗／成功、生成・保存と業務的意味受理 |
+| **SUIへの帰還・Export** | 新しい版のSource Locator、出力byte・形式・生成器版・選択範囲、外部保管先への参照 | Export成功と外部の実受領・正式承認 |
+
+不可欠な負例は、**同じ原byteの別Source位置**、別のDocumentへの選択切替、Source改訂後の旧候補、AIへ送出した後のGrant失効、非公開情報を含むExport、TEI Writerが`unsupported`を返す場合である。どこで停止したのかを明らかにし、異なる資格の成功を自動補完しない。
+
+### 15.6 自己記述・表示項目と、実際の応答を突き合わせる
+
+[TEI PR #6357](https://github.com/hat47x/tei-platform/pull/6357)では、CLIの型宣言だけを読んで応答を想像すると、wrapperの項目や省略される項目を見落とすという問題に対して、**実際にCLIを動かし、返ってきたJSONキーと自己記述を双方向に比較する検査**を追加した。これはSUIの外部SourceやTEI連携の表示項目にも直接関わる。
+
+次期SUIで受け取った`Document`や`Data`のフィールド、型、属性候補を表示する際、形式上のSchemaがあることだけで実データの網羅性を保証しない。**実際のProvider応答に存在する値、宣言上の必須・省略可能、現在の取得範囲、未知・未取得・欠測**を区別し、表示上の空欄を自動的にゼロ・空文字・未使用として扱わない。
+
+最初の代表Fixtureでは、属性名を一つ追加した場合に、(a)型・自己記述にある、(b)実際の結果に存在する、(c)実Writer／別Readerが一致する、(d)Exportに必要な値が残る、の四つを分けて確認する。四条件の全PASSを、外部Sourceすべての完全対応へ一般化しない。
+
 ## 16. 結語
 
 SUIの長期構想は、旧SUIを完成させるための追加要件表ではない。**将来のTEI生成版SUIを新たに設計するための出発点**である。
