@@ -19,6 +19,10 @@
 
 **検証を混同しない**：Sourceが同一byteでも移動したなら編集資格は再確認する。SHOで局所編集できたことはTEIの正式保存ではなく、TEIで型付きQueryが一件読めたことはSUIの全機能生成ではありません。TEI実用化後の再開条件は、これらが**一つの利用経路として実際につながること**です。SUI #3401を継続入口とし、独立した新バックログは作りません。
 
+**2026-11-30の追加蒸留**：SHO [PR #54](https://github.com/hat47x/sho-composer/pull/54)の同一コミットで9本のWorkflow成功を確認し、[TEI PR #6357](https://github.com/hat47x/tei-platform/pull/6357)が実CLI応答と型の自己記述を突き合わせる検査を導入したことを踏まえて、[再構築計画§15.5〜15.6](01_Plans/sui_tei_reconstruction_distillation_plan.md)に**一件の問い→Source選択→SHO/TEI編集候補→正式Writer→別Reader→Export**の最小受渡し条件を追加しました。SHO側の9本成功はSUIの一貫した保存経路の成功ではありません。
+
+ライフログの時間モデルについては[将来構想§4](01_Plans/sui_lifelog_extensible_information_vision.md)で、[TEI PR #6353](https://github.com/hat47x/tei-platform/pull/6353)の暦日Queryの限定進展を踏まえ、**暦日・日時・期間・曖昧な記憶**を分離しました。保存元の時間精度と値の欠落を維持するための要件であり、時系列機能の実装完了を意味しません。
+
 **旧版の保守Issueと以下の実装記録は、次期版の着手順とは異なります。** 旧方式による新機能実装は原則凍結し、再開後の採否は上記の縦断検証と実利用に従って決めます。
 
 旧SUIが受理した価値の定義と、当時の証拠の状態は、[ADR-0089](01_Plans/adr/ADR-0089-product-value-canon.md) に記録されています。
