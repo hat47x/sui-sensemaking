@@ -264,7 +264,76 @@ TEI側では[#4583](https://github.com/hat47x/tei-platform/issues/4583)のWindow
 
 古いIssueやADRごとの結論は、当時の対象、証拠、解決しようとした問題を区別する。**次期SUIの採否は、実利用とTEIの実証から新たに決める**。SafeModeの一律遮蔽は廃止方向、レビューは個人のAIレビューも含む情報活動、組織承認は外部制度、Exportは基本能力という方針は維持する。
 
-## 15. 結語
+## 15. 2026年11月30日の横断照合：Repository・TEI・SHOを一つの作業に結ぶ
+
+直近のTEI・SHO各レーンの更新を、次期SUIの再開計画に関係する**実証の境界**で読み直す。以下は2026-11-30時点で参照できたIssue・PR・mainと、各レーンの報告を照合したもの。前節までの長期構想を撤回するものではなく、実証済み範囲だけを次の設計候補の根拠にする。
+
+| 直近の原典 | 実証・確認できた範囲 | 次期SUIへ蒸留すること | 未証明の範囲 |
+| --- | --- | --- | --- |
+| [TEI #4583](https://github.com/hat47x/tei-platform/issues/4583)、[PR #6201](https://github.com/hat47x/tei-platform/pull/6201) | Sourceを再読する条件付きInspector、原byteが同じでもSource位置やSnapshotが変わるケースの拒否が実装・試験された | Repository／TEIモデル要素のPinと「現在の編集対象」を分け、Source位置・版・取得世代を再照合する | 製品Wailsの正式Writer、Grant、Shared Acceptance、Stage1→Stage2実再入の全経路 |
+| [SHO PR #54](https://github.com/hat47x/sho-composer/pull/54)、[SHO #19](https://github.com/hat47x/sho-composer/issues/19) | Linux上の実VS Code Extension Hostで、文書選択のbasis、dirty／複数選択／旧診断拒否、Undo、SHO明示保存と独立再読の限定実証が進展。実TEI Readerとの一セル編集候補も限定試験 | SUIの探索からSHOの原文編集へ渡す際、選択・文書版・原byte・局所編集・元Sourceの帰属を明示する | TEI正式Source受理、未保存原文との自動同期、Windows実Host、IME、人間レビューの実施 |
+| [TEI #4359](https://github.com/hat47x/tei-platform/issues/4359)、[TEI main](https://github.com/hat47x/tei-platform) | DSL拡充は正式採用前の設計だが、Queryの列追加、型付き規則の入力照合、暦日列の読取り等の限定変更が進んだ | SUIの属性やTimelineを専門的なQueryへ展開するとき、入力の型・対応する列・欠測・対象粒度・実Rowsetを明示する | 新DSLの全面採用、一般化した生成UI、任意Providerの書込み・実Commit |
+| [TEI #6105](https://github.com/hat47x/tei-platform/issues/6105) | tools利用・成熟度の棚卸し計画と、依存関係索引の限定的な試作が進んだ | SUIのGit Repository情報源では「ファイルがある」「参照が観測できた」「実際に利用された」「業務上意味がある」を別の関係・証拠として扱う | 依存の全範囲、未利用判定、CI・外部Consumer・実効果の完全追跡 |
+| [TEI #2619](https://github.com/hat47x/tei-platform/issues/2619)、LANSA／Rmenuの設計様式研究 | Data／Function／Context、Query／Provider、意味Roleと表示・生成方式の分離が設計として深まった | 記録のFieldや関係を、必要な場合にだけ意味のある型・UI・Operatorへ映す。自由記述を強制的に業務モデル化しない | X-TEA／LANSA／Rmenuの複雑な実業務処理を、全件TEIで再現できたという同値性 |
+
+### 15.1 同じ対象を「Source・意味・表示・編集」の四層で扱う
+
+SUIのCanvasで一つのTEIモデル要素を選んだとしても、次の四つは同じ情報とは限らない。
+
+1. **Source層**：Git Repository URL、Branch、Commit、実Source file／raw byte／位置、Source Indexの取得版・範囲と資格。
+2. **意味層**：TEIのStable Subject／Model Revision／Data・Function・Context・Relation。意味IDが同じであっても実Sourceの現在性を保証しない。
+3. **表示層**：SUIのOccurrence、Constellation上の位置、Inspectorで見える候補、言語表示、選択・Pin。表示の変更だけではSourceや意味の正本を変更しない。
+4. **編集層**：SHOのローカル文書編集とTEIの型付き変更Intent、Preview、明示的な受理、正式Writer、別Readerによる確認。提案が届いたことは保存や実効果ではない。
+
+**情報の持続的な接続は、これらを無理に一つのIDや巨大なSnapshotへ畳み込むことではない。** 必要な場所で安定識別子、Source位置、Revision、出典、表示元、取得範囲、相互の対応根拠を保持し、未確認の対応は未確認と示せることにある。
+
+特に、TEI #4583で原byteが変わらなくてもSourceの場所が変わる例が確認されている。旧Inspectorの応答が同じに見えることと、現在の編集対象が同一であることを混同しない。SUIの検索・類似性、SHOの選択範囲、TEIの正式なSource変更は、それぞれ異なる現在性確認を要する。
+
+### 15.2 リポジトリ全体の索引は、利用関係の証拠まで段階化する
+
+[Repositoryを情報源とする構想](sui_repository_source_exploration_vision.md)では、Repository全体のリンクから入れることを維持する。必要になった部分だけ以下の関係を表示・探索する。
+
+| 関係の候補 | SUIでの意味 | 注意点 |
+| --- | --- | --- |
+| `contains` | Repository／Directory／File／Sectionの内包 | この関係だけでは全文を取得したことにならない |
+| `imports`・`invokes` | 静的に観測できた依存や呼出し | 動的呼出し・未解析言語・外部呼出しはunknownのまま |
+| `test-selects`・`path-triggers` | テスト・CIが参照する候補 | 設定上の参照は実行成功・必要なテストの実施証拠ではない |
+| `embeds`・`documents` | 生成・埋込み・文書化による参照 | 原資料の全文や最新性の保証ではない |
+| `historical-pin`・`external-consumer` | 固定版または外部利用との関係 | 現在の稼働・現在の権限・実配備と同一ではない |
+| `similar-to`・`possibly-derived-from` | 文書の類似や派生の候補 | 独立した原典を自動統合・同一視しない |
+
+関係名は探索用の**暫定語彙**であり、TEI側の依存台帳をSUIの新しいCanonical Ontologyとして採用するものではない。索引を作っても、元リポジトリの編集・削除・集約に対する権限は増えない。
+
+TEI #6105が示す「参照未検出は未使用の証拠ではない」という原則は、SUIのライフログや既存文書にも当てはまる。関連リンクが見つからないことと、当該情報に価値がないことは同じではない。
+
+### 15.3 個人のメモからシステム改修までを、一つの最小作業で検証する
+
+既存のRS0〜RS5、G0〜G4、E0〜E5は維持し、別の進捗台帳は作らない。次の一連の操作を同じSource・同じ問いの下で実施できたかを、段階別に判定する。
+
+| 確認点 | 利用者の操作 | 合格するための独立した観測 |
+| --- | --- | --- |
+| **接続** | 一件のGit RepositoryをInboxへ貼り付け、メモを保存 | URLと元ファイルの参照、Scope、未取得／取得済みが別Readerでも分かる |
+| **探索** | 要件・型付きData・関連テストの一部へ潜り、KJ・Constellationで並べる | TEIの明示Relation／Git由来の依存／類似候補の根拠が混ざらず表示される |
+| **着想** | メモから一つの改修案を作り、AI／人のレビューをリンクする | 元メモとSession・候補と受理結果、PinしたSource版が追跡できる |
+| **編集候補** | 対象文書の一箇所をSHOまたはTEIの編集画面で変更候補にする | 実文書選択・Source位置・版・byteと、提案内容の対応を照合する。旧版は拒否 |
+| **正式保存** | 権限のあるWriterで特定版へ一件反映する | 受理操作と実Writer結果、別Readerでの再読。編集画面の可視差だけでは合格しない |
+| **成果物** | 特定版をMarkdownへExportし、外部の文書管理先と関連付ける | Exportした実byte・対象Revision・公開範囲・受領結果を区別し、正式承認は外部で行う |
+
+初回の成功は「すべてのSourceで同じことができる」ではない。一つの小さなRepositoryと一つの対象を、利用者が理解できる操作で、別Processにまたがって再現できることから始める。
+
+**新たな再開判断**：TEIの型付きQueryが一件読めたこと、SHOがローカル文書を編集できたこと、Sourceの旧Snapshotを拒否できたことは、それぞれ意味のある成果だが、**三つを別セッションから並べて新SUIの正式な保存経路が通ったとは認定しない**。同一の実行試行でWriter／Reader／Exportの対応を確かめたときに初めて、その段階の受入とする。
+
+### 15.4 旧ADR／Issueからの蒸留を継続する
+
+次期SUIの基準は「現行Issueを閉じた数」ではなく、情報を失わず、根拠へ戻れ、必要な機能をTEIで再構築でき、利用者が実際に新しい関係を見つけられることに置く。
+
+- 旧ADRの`Accepted`は当時の判断の記録として残し、新SUIでは価値・反例・設計負担を比較して再選定する。
+- SafeModeの一律遮蔽は廃止方向を維持。代わりに**閲覧資格、外部AI送信、公開**を用途ごとに判定し、レビュー・正式承認は別の情報とする。
+- SHA一致は出典・位置・意味・公開権限の一致ではなく、単なるContent一致にとどまり得る。
+- 情報のコピーや別Repoでの独立した改修を許し、同一性や派生が未確定なら候補を残す。独立した文書を無理に統合しない。
+- SUIのTypeScript/Python中心の機能追加凍結は維持。SHOやTEI側で部分実証が進んでも、SUIの旧方式の新機能開発を再開しない。
+
+## 16. 結語
 
 SUIの長期構想は、旧SUIを完成させるための追加要件表ではない。**将来のTEI生成版SUIを新たに設計するための出発点**である。
 
