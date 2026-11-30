@@ -162,7 +162,19 @@ Repositoryを単にフォルダー単位で表示するだけでなく、TEIに�
 
 また、Gitで版を固定しても、実行に使われたSQL、Plugin、外部DBやTargetの依存閉包までは自動的に確定しない。改修を承認または再現するときは、TEIのBuild／Evidenceと実観測に基づいて、固定できた範囲だけを示す。この方向は[再構築計画の第13〜14節](sui_tei_reconstruction_distillation_plan.md)にまとめる。
 
-## 10. 将来の採否と停止条件
+## 10. 依存と利用の痕跡を、思考に使える関係へ変える（2026-11-30追補）
+
+リポジトリ全体をSourceとして扱う利点は、単に大量のファイルを一度に検索できることではない。ファイルやモデルの関係を手がかりに、**「この概念は何を使い、どこで使われ、どの変更に影響するか」**という問いから次の調査へ進めることである。
+
+TEIの[ソース管理改善 #6105](https://github.com/hat47x/tei-platform/issues/6105)では、`imports`、`invokes`、`test-selects`、`path-triggers`、`embeds`、`documents`、`historical-pin`、`external-consumer`、`unresolved`などの参照関係が検討されている。これらをそのままSUIの必須Schemaにするのではなく、**関係の根拠と観測方法を示す探索候補**として利用する。
+
+一つのモデル要素から「参照する業務規則」「関連する設計文書」「検証を行うテスト」「実際に生成された成果物」へ潜れるとき、SUIはシステム改修のための思考キャンバスとして価値を持つ。ただし、コード上のimportやREADMEの記述だけでは、実際に実行されたことを証明できない。逆に、静的索引で参照が見つからないことも未使用の証拠にはならない。
+
+TEI Studioの[Source現在性検証 #4583](https://github.com/hat47x/tei-platform/issues/4583)と[SHOの実エディタ検証 PR #54](https://github.com/hat47x/sho-composer/pull/54)からは、**検索結果→選択→原文編集→正式Writerの保存**が、それぞれ異なる資格を持つことが明らかになっている。SUIが扱うキャンバス上のモデル要素・検索候補を、編集対象の原byte位置や正式な変更権限へ自動昇格させない。
+
+次期SUIで優先する一つの縦断は、Repositoryリンク→要素と参照関係を一部だけ展開→元資料へ復帰→SUIで改修の問いを記録→SHO／TEIへ限定的な編集案として渡す→Source現在性・Writer・別Reader・Exportを独立に確認する、という流れである。詳細な実証条件は[TEI再構築計画第15節](sui_tei_reconstruction_distillation_plan.md)に置き、二重の進捗台帳は作らない。
+
+## 11. 将来の採否と停止条件
 
 Repositoryのリンク登録、モデル要素へのドリルダウン、改修案の作成、成果物の参照は同じ道筋で使う。各段階で本当に発想と改修に価値があるかを確認し、単なる索引の規模や解析した要素数を成功指標にしない。
 
