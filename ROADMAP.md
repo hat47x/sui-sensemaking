@@ -29,6 +29,10 @@
 
 **2026-11-30追加照合（Ruleの直接依存）**：[TEI PR #6364](https://github.com/hat47x/tei-platform/pull/6364)は、Ruleの宣言済み直接ReadとSource Indexの定義位置を結び付ける限定的な候補です。未マージかつQuery／Native SQL内部の依存や実DB Readの完全性は未検証です。[Repository探索構想](01_Plans/sui_repository_source_exploration_vision.md)と[再構築計画第15〜16節](01_Plans/sui_tei_reconstruction_distillation_plan.md)で、**分かった依存・未解析の依存・実行証拠を区別する**受入条件を追加しました。読み取り価値は既存ツールとの対照比較で評価し、SUI側に第二の依存解析Engineは作りません。
 
+**2026-11-30のSmartDB／View適合の蒸留**：[TEI #2622](https://github.com/hat47x/tei-platform/issues/2622)、[View変更の逆写像 #2500](https://github.com/hat47x/tei-platform/issues/2500)、[PostgreSQL三経路検証 PR #6257](https://github.com/hat47x/tei-platform/pull/6257)を[再構築計画第17節](01_Plans/sui_tei_reconstruction_distillation_plan.md)と[Repository探索構想第11節](01_Plans/sui_repository_source_exploration_vision.md)へ反映しました。外部Sourceの接続／取得の完全性／Provider能力／閲覧資格／更新可否を別々に扱い、Native／Equivalent／Unsupported／Unknownの判定候補は**実行許可と混同しません**。一つのView行・KJ上のOccurrence・集計値から、元のSubjectやRelationへ自動で書き戻さないことも受入条件にしています。
+
+TEIの参照実装では標準CRUD・Native SQL・手書き処理について実PostgreSQLで6件の検証が成功しました。ただし、製品Runtime、生成画面、関係の全件性、別DBでの同等性、正式な認可まで成立したわけではありません。次期SUIの価値研究は読取・原資料復帰から始め、更新の試験は一意な対象に対する正式Writer・別Reader再読を独立に検証します。
+
 **旧版の保守Issueと以下の実装記録は、次期版の着手順とは異なります。** 旧方式による新機能実装は原則凍結し、再開後の採否は上記の縦断検証と実利用に従って決めます。
 
 旧SUIが受理した価値の定義と、当時の証拠の状態は、[ADR-0089](01_Plans/adr/ADR-0089-product-value-canon.md) に記録されています。
