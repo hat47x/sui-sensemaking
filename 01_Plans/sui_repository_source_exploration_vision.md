@@ -198,7 +198,17 @@ TEIの[三要素モデル検証 #6113](https://github.com/hat47x/tei-platform/is
 
 この検証は[再構築計画の二つの価値軸と負例](sui_tei_reconstruction_distillation_plan.md)の情報統合側の独立した研究であり、TEI正式Writerの成立前にも設計・Fixture化できる。一方、編集・保存の実受理は従来の技術ゲートに従う。
 
-## 11. 将来の採否と停止条件
+## 11. 取得できた情報と、変更できる対象の境界（2026-11-30追補）
+
+Repository全体をSUIへリンクすることと、その背後の各Providerへ同じQuery・集計・更新を実行できることは異なる。[TEI SmartDB一般化 #2622](https://github.com/hat47x/tei-platform/issues/2622)が検討するNative／Equivalent／Unsupported／Unknownは、**操作ごとの対応状況を説明する候補**であって、全Sourceに共通の実行許可ではない。SUIが関係図を表示する際も、Sourceの取得範囲（full／partial／未取得）と対応機能の確かさを別々に示す。Native SQLや手書きコードを持つ情報源であっても、標準Queryに無理に置換して正本を失わない。
+
+特に、[TEIのView変更の逆写像 #2500](https://github.com/hat47x/tei-platform/issues/2500)は次期SUIのCanvas操作と接点が大きい。**表示上のOccurrenceやJOINの結果行は、更新可能な業務実体と一対一とは限らない。** 同じItemの複数配置、同一Nodeへ至る複数Path、N:M Relation、集計値をそれぞれ区別し、確定した元Subject／Edgeへ戻れない場合はread-onlyまたは候補として提示する。編集可能なViewであっても実Writer／Grant／別Reader確認は別の受入である。
+
+[TEI PR #6257](https://github.com/hat47x/tei-platform/pull/6257)では、三つの後端経路の実PostgreSQL 17.12・参照実装6試験PASSが得られた一方、関係の全件性、方言差、更新範囲、正式認可、生成UI等は未対応として明示された。SUIの初回縦断では、**公開できるSourceのリンク→取得の完全性→明示的な関係の探索→元資料へ復帰**を先に検証する。その後、対象が一意に決まる単一Fieldの編集候補をTEIへ渡して正式保存を独立に検証する。
+
+詳細な保証境界と負例は[TEI再構築・知見蒸留計画第17節](sui_tei_reconstruction_distillation_plan.md)へ集約する。SUI用のSQL実行器、第二の逆写像Engineや権限Hostは追加しない。
+
+## 12. 将来の採否と停止条件
 
 Repositoryのリンク登録、モデル要素へのドリルダウン、改修案の作成、成果物の参照は同じ道筋で使う。各段階で本当に発想と改修に価値があるかを確認し、単なる索引の規模や解析した要素数を成功指標にしない。
 
