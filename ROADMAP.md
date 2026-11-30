@@ -27,6 +27,8 @@
 
 また、[TEI #6113](https://github.com/hat47x/tei-platform/issues/6113)で見つかった未知入力の脱落・Relation ID欠落・「未使用」の定義差を、[Repository探索構想](01_Plans/sui_repository_source_exploration_vision.md)の負例へ反映しました。[TEI PR #6360](https://github.com/hat47x/tei-platform/pull/6360)が示す、テスト名の不一致でも実行コマンドが成功扱いになる問題も、次期SUIの検証では**対象試験が実際に選択・実行された証拠を残す**条件として扱います。
 
+**2026-11-30追加照合（Ruleの直接依存）**：[TEI PR #6364](https://github.com/hat47x/tei-platform/pull/6364)は、Ruleの宣言済み直接ReadとSource Indexの定義位置を結び付ける限定的な候補です。未マージかつQuery／Native SQL内部の依存や実DB Readの完全性は未検証です。[Repository探索構想](01_Plans/sui_repository_source_exploration_vision.md)と[再構築計画第15〜16節](01_Plans/sui_tei_reconstruction_distillation_plan.md)で、**分かった依存・未解析の依存・実行証拠を区別する**受入条件を追加しました。読み取り価値は既存ツールとの対照比較で評価し、SUI側に第二の依存解析Engineは作りません。
+
 **旧版の保守Issueと以下の実装記録は、次期版の着手順とは異なります。** 旧方式による新機能実装は原則凍結し、再開後の採否は上記の縦断検証と実利用に従って決めます。
 
 旧SUIが受理した価値の定義と、当時の証拠の状態は、[ADR-0089](01_Plans/adr/ADR-0089-product-value-canon.md) に記録されています。
