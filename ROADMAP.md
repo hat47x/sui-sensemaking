@@ -41,6 +41,10 @@ TEIの参照実装では標準CRUD・Native SQL・手書き処理について実
 
 まずRS1〜RS3／II-04・08のread-only Fixtureとして、元資料への復帰、見落とした候補、変更後の再確認の手数を対照比較します。生成物の全面再ビルド、編集候補の正式保存、SUI→TEI正式Writerの完成は、この研究の成果としては主張しません。実Writer・別Reader再読は従来のE2以降のゲートを維持します。
 
+**2026-12-01：発見・不存在・最良候補の証拠を区別**：[TEIの経路・変更影響検証 GE-33〜50](https://github.com/hat47x/tei-platform/issues/2493#issuecomment-7306029108)を踏まえ、[再構築計画第20節](01_Plans/sui_tei_reconstruction_distillation_plan.md)と[Repository探索構想第14節](01_Plans/sui_repository_source_exploration_vision.md)に、「一件見つかった」「全件である」「ほかに存在しない」「最も関連する」「変更後も同じ結論」という**異なる主張に必要な根拠**を追記しました。候補外の追加・費用変更・同順位候補・部分取得によって既存結果の保証が変わることを、SUIのSource探索・Top-N・Constellationへ適用します。
+
+ただし、製品P0は引き続き[Issue #3441](https://github.com/hat47x/sui-sensemaking/issues/3441)のRaw原文→KJ Card→保存→別Process再読→現在Source復帰です。その後の価値比較は[Issue #3401](https://github.com/hat47x/sui-sensemaking/issues/3401)で定義したA：手動照合、B：Reader＋KJ、C：必要なTable／Timelineを追加した限定Viewを用い、既存IB／II／CVの負例で行います。読み取り価値の研究と、正式なWriter／Effectの受入を混同しません。
+
 **旧版の保守Issueと以下の実装記録は、次期版の着手順とは異なります。** 旧方式による新機能実装は原則凍結し、再開後の採否は上記の縦断検証と実利用に従って決めます。
 
 旧SUIが受理した価値の定義と、当時の証拠の状態は、[ADR-0089](01_Plans/adr/ADR-0089-product-value-canon.md) に記録されています。

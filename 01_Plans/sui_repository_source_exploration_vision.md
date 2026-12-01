@@ -242,7 +242,19 @@ Source Indexの版が変わっても、利用者が書いたKJの配置や解釈
 
 **最初の確認**は、固定した一件のRepositoryと二つのメモについて「新しい関連候補が追加された」「元のEdgeは不変」「Sourceの最新版が取得不能になった」を比較するread-only Fixtureとする。元資料に戻って、候補が変わる理由と判断の根拠を人間が検査できるかを測る。正式Writer・業務Effectは[TEI再構築計画第19節](sui_tei_reconstruction_distillation_plan.md)へ委譲し、SUIに第二のQuery EngineやReactive Runtimeを実装しない。
 
-## 14. 将来の採否と停止条件
+## 14. 発見したことと、見つからなかったことを区別する（2026-12-01追補）
+
+SUIでGit Repository全体を参照しているとき、「このRuleが使うDataを一件見つけた」ことは、「ほかに依存がない」ことを意味しない。同じく「関連する上位5件を取得した」ことから、全Sourceの最良5件であることも導けない。**探索できた範囲での発見**と、**全件・不存在・順位の保証**を別々に説明する。
+
+[TEIの経路・変更影響研究 GE-33〜50](https://github.com/hat47x/tei-platform/issues/2493#issuecomment-7306029108)では、選択済みの経路が残っていても競合する経路の追加・短縮やTie-breakで「最良」が変わること、部分取得や誤った依存宣言から強い保証を作れないことが確認された。合成試験の結果をGit全件索引やTEIの本番Providerの完全性へ一般化しない。
+
+最初は一件の公開できるRepositoryと二つのメモを使い、(1)既存の依存関係が一つ見つかる、(2)まだ索引していないファイルに別の関係がある、(3)同順位の候補が追加される、(4)以前参照したSourceが読めなくなる、という四つを観察する。SUIのReaderやCanvasで**見つけた根拠・未取得の範囲・以前のSnapshot・利用者の判断履歴**を行き来できることを評価する。
+
+この際、`not found`、`not indexed`、`not disclosed`、`not applicable`は異なる。ただし閲覧資格のないSourceについて、その存在や件数が分かる説明を出さない。実行時のSource Grantと、外部AIへの送信・公開資格も分離する。**全件性の保証ができない場合でも、出典付きの一件の発見には価値がある**というSUIの基本方針を保つ。
+
+既存のSUI実装担当[Issue #3441](https://github.com/hat47x/sui-sensemaking/issues/3441)のRaw→Card→保存→別Process再読→元資料復帰が製品P0であることは変えない。上述はread-onlyの価値調査と将来の検証条件であり、独立したQuery Engine、索引の正本、更新HostをSUIに作る指示ではない。保証範囲と実証順序は[TEI再構築計画第20節](sui_tei_reconstruction_distillation_plan.md)へ集約する。
+
+## 15. 将来の採否と停止条件
 
 Repositoryのリンク登録、モデル要素へのドリルダウン、改修案の作成、成果物の参照は同じ道筋で使う。各段階で本当に発想と改修に価値があるかを確認し、単なる索引の規模や解析した要素数を成功指標にしない。
 
