@@ -224,7 +224,25 @@ TEIの[平行辺の表・図往復 #6091](https://github.com/hat47x/tei-platform
 
 最初はread-onlyの往復だけでよい。特定のEdgeを変更する案は、後からTEIの型付きOperationへつなぐ。実Writerの成功、変更後の独立再読、E2不変は[再構築計画のCV-01〜07](sui_tei_reconstruction_distillation_plan.md)で個別に検証する。これを理由に、SUI専用のGraph正本、第二のRelation ID発行器、Reader／Writer、異なるViewを常時同期する新Hostを先行導入しない。
 
-## 13. 将来の採否と停止条件
+## 13. 検索結果と候補集合を、変更後にどう再確認するか（2026-12-01追補）
+
+Gitリポジトリ全体を情報源として扱うとき、**見つけたファイル・モデル要素・Edgeが変わっていない**という事実は、「今でもこれが最も関係する要素である」「ほかに影響先がない」ことの証明にはならない。例えば改修対象に関連する上位5件を表示している間に、別ブランチや未表示の候補が変われば、結果の順位や影響範囲は変わり得る。
+
+TEIの[変更影響研究 GE-41〜50](https://github.com/hat47x/tei-platform/issues/2493#issuecomment-7306136965)では、供給されたQuery IR・Context Bindingが正しい条件で`retain`／`recheck`／`unknown`を区別する隔離試験が進んだ。特に候補母集団を「選択済みの結果だけ」と誤宣言した場合、変化しても`retain`になり得ることが負例として確認された。実TEI Analyzer、実Provider、SUIのRepository Indexへの接続はまだ未実証である。
+
+SUI側でまず区別するのは次の三つである。
+
+| 利用者の操作 | 保持するもの | 更新後の扱い |
+| --- | --- | --- |
+| **要素をPinする** | 明示したSourceとModel／RelationのID、観測版、問いの中での役割 | 元Sourceの移動・変更・権限失効があれば再資格化。別対象へ自動付替えしない |
+| **検索条件をPinする** | Query、条件、順位付け、対象範囲、参照するProviderと取得の完全性 | 条件は保持できるが、現在の結果集合は必要に応じ再評価する |
+| **結果をSnapshotとして保存する** | その時点で実際に取得・表示した集合、出典・版・未取得範囲 | 過去の比較・AI出力・Exportの根拠として保持。最新結果で暗黙上書きしない |
+
+Source Indexの版が変わっても、利用者が書いたKJの配置や解釈・未採用案はそのまま残し、必要な関係候補だけを再確認する。未解析Native SQL、部分的なRepository取得、AI類似検索の非公開Predicateについては、確定した依存閉包を装わず`unknown`や限定Coverageとして扱う。再評価が必要なことと、SUI・TEIの成果物をすべて再生成することも別である。
+
+**最初の確認**は、固定した一件のRepositoryと二つのメモについて「新しい関連候補が追加された」「元のEdgeは不変」「Sourceの最新版が取得不能になった」を比較するread-only Fixtureとする。元資料に戻って、候補が変わる理由と判断の根拠を人間が検査できるかを測る。正式Writer・業務Effectは[TEI再構築計画第19節](sui_tei_reconstruction_distillation_plan.md)へ委譲し、SUIに第二のQuery EngineやReactive Runtimeを実装しない。
+
+## 14. 将来の採否と停止条件
 
 Repositoryのリンク登録、モデル要素へのドリルダウン、改修案の作成、成果物の参照は同じ道筋で使う。各段階で本当に発想と改修に価値があるかを確認し、単なる索引の規模や解析した要素数を成功指標にしない。
 

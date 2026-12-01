@@ -527,7 +527,68 @@ TEI [PR #6476](https://github.com/hat47x/tei-platform/pull/6476)は、生成方�
 
 SUIでは表示の種類を増やしただけで新しいCanonical意味型・Sourceの正本・独立Builderを増やさない。生成UIが一式で切り替わったことと、元Documentの保存、新しいMeaningの受理、外部の正式Effectは別に判断する。まずSUI-V／SUI-Iに有効な**表示の往復と原Sourceへの復帰**を検証し、意味保存や実更新が必要な部分だけをTEIの既存検収ゲートへつなぐ。
 
-## 19. 結語
+## 19. 検索・関連候補の再評価は「結果」だけでなく「選ばれ方」を扱う（2026-12-01追補）
+
+直近の[TEI #2493／GE-33〜50](https://github.com/hat47x/tei-platform/issues/2493#issuecomment-7306136965)、[変更影響評価 #2582](https://github.com/hat47x/tei-platform/issues/2582)、[SQL依存 #2387](https://github.com/hat47x/tei-platform/issues/2387)、[Source編集の読取Preview PR #6477](https://github.com/hat47x/tei-platform/pull/6477)と、SUIのRepository探索・KJ・Constellation・動的Collectionを照合した。意味が同じでも**選択した結果が同じとは限らない**。既存のG0〜G4、E0〜E5、RS0〜RS5およびII-01〜12とCV-01〜07を補強するものであり、新たな進捗台帳や反応的な実行Hostを追加するものではない。
+
+### 19.1 何が変わると再確認が必要になるか
+
+例えば、Repositoryの設計要素から「業務ルールに関係する上位5件」を表示する。表示された5件に一切変更がなくても、検索対象外だった候補が追加・修正されれば、5位までの顔ぶれ・順位が変わり得る。同じ問題は、KJの関連提案、Constellationの近傍探索、Graph経路、時系列フィルター、B2C検索結果のFacetなどに存在する。
+
+| 区別するもの | 保存・観測する根拠 | してはいけない推論 |
+| --- | --- | --- |
+| **選択結果** | 表示された対象ID、Edge出現ID、順位・得点、参照元Sourceと版 | 結果に入った対象だけが依存集合のすべてである |
+| **選択条件** | 問い、Query／Predicate、Sort、Top-N、対象範囲、時間窓、関係の向き・深さ | Query名が同じなら同一の評価条件である |
+| **候補集合と取得範囲** | Producerが宣言し実際に取得したScope、部分取得・未取得、境界、index世代、必要な非出力依存 | カーソル終端まで読めたので、元RelationやRepository全体を完全に見た |
+| **依存の根拠** | 明示Relation、Rule直接Read、解析できたQuery、Opaque SQL、推測候補、実Readの区別 | Providerが「不要」と明示していない部分は依存しない |
+| **再利用の資格** | Source／Model／Query／Binding版、変更通知の被覆・連続性、取得時点、現在Read Grant | Contentや結果が同じ／変更通知が届いていないので、引き続き利用できる |
+| **編集・効果** | Pinした対象、元Source／Span、Context、Writerの現行Grant、Receipt、別Readerの結果 | 再表示・再評価に成功したので編集案を再利用・実行してよい |
+
+**変わらない結果**と**変わらない根拠**は別である。検索結果が同じでも、根拠のSource・抽出条件・未解析Predicate・対象集合の版が変われば、AIへ再送したり変更候補へ使ったりする前に適切な再資格化が必要になる。
+
+### 19.2 TEIの変更影響判定をSUIへどう利用するか
+
+TEIの既存`AssessChangeImpact`は、供給されたDerivedIRと明示Context Bindingに基づき、概ね`retain`（限定的に保持）／`recheck`（再評価）／`unknown`（判定できない）を返す。2026-12-01の[GE-41〜50の隔離Goモジュールの10ケース](https://github.com/hat47x/tei-platform/issues/2493#issuecomment-7306136965)は、この振る舞いと境界を観測した。ただし、**実TEIのAnalyzer→Provider→SUIまでを実行した結果ではない**。
+
+- **候補追加・競合順位・短い別経路**：既存結果が有効でも、より良い候補や同順位の先順位が加われば`recheck`が必要。結果の一覧だけの依存では不足する。
+- **無関係な表示Contextの変更**：依存宣言と取得範囲が正しい条件下では`retain`でき、全Sourceを再解析する必要はない。
+- **Opaque・未結線・部分的な解析**：QueryやNative SQLの非出力Predicate、未接続の下位依存、部分Loweringがある場合は`unknown`として残す。AI推論で閉包を補完して確定しない。
+- **誤ったProducer宣言**：GE-48では、本来は全候補集合へ依存するのに選択済み集合だけへBindingすると、既存判定器が**誤ったretain**を返した。入力宣言の正確さを検査しない限り、判定器のPASSが正しさの保証にはならない。
+- **部分取得かつ通知なし**：GE-50の`retain`は既存の限定資格を保っただけで、取得が全件になったことでもSourceが最新であることでもない。
+
+SUIが新しい依存解析器・Reactive Runtimeを持つのではなく、TEIの標準Query／Data Providerが説明できる依存・取得範囲・Evidenceを利用する。Repositoryの一般的なGitリンク、検索用索引、AI類似性などTEIの正式IRに対応しない情報源は、**確認できた範囲を示すread-only Source参照**から始める。TEIの判断を利用するときも、Actorの現在Grant、外部AIへの開示許可、Contentの取得・Writer／Artifactの資格を別に確認する。
+
+### 19.3 固定した問い・対象・結果を区別する
+
+SUIで「この件について考えたい」とPinする操作は、**問いと参照意図を保持すること**である。次の三つは別に扱う。
+
+1. **個別の対象を固定**：特定のModel ID／Edge ID／Documentの節。後からSourceが変わればstaleやambiguousになり得る。
+2. **条件を固定**：「この業務ルールに関係する上位5件」「この期間に追加された関係」など。実行時の**結果集合は再評価**が必要になり得る。
+3. **結果のSnapshotを固定**：比較・AIへ渡す・Exportに使った、ある時点の具体的なSource参照・集合。以後の更新で別のSnapshotへ黙って置き換えない。
+
+固定したContext PackをAIに渡す場合は、対象の列挙・出典・取得範囲・開示対象を送出時点で確定する。ただし、後日同じ問いを再実行すると同じ集合になるとは保証しない。旧結果の保存と現在の検索結果は同時に残せることが望ましい。SUIの仮説・KJ上の配置や利用者の未採用案まで、元Source変更のたび自動消去・無条件再生成しない。
+
+### 19.4 編集Sourceと生成物の現在性は別
+
+[TEI Studio PR #6477](https://github.com/hat47x/tei-platform/pull/6477)は、実Workspaceの一LoadからSource Index、Model Revision、原byte、変更対象セルを結ぶ**読取Preview**の候補（2026-12-01時点で未マージ）。対象のSourceが移動した場合や同じ意味の原文が編集された場合、旧Snapshotを拒否する負例を持つ。正式Wails Bridge、SHO連携、Host Grant、Shared Acceptance、独立Writerによる保存は別の資格である。
+
+次期SUIでも、Repositoryの表示やAIの提案が同じ意味を指していても、現在の編集対象Source、Source位置、原文版、Writer Grantを勝手に再束縛しない。また、[TEIの生成方式固定・検収 PR #6476](https://github.com/hat47x/tei-platform/pull/6476)の設計を踏まえ、**Model Revision／生成方式・Plugin Lock／Artifact Revision／実配備**を別々の再利用判断とする。NotebookやCanvasの再評価が必要でも、生成物の全再ビルドを自動的に要求するものではない。反対に表示が変わらなくても、正式なSource改訂に伴う生成・検収を省略してよいとは限らない。
+
+### 19.5 既存ケースを使った最短の確認
+
+新しいCASE IDや本番に直結する更新機構は作らず、既存RS・II・CVの負例へ次を割り付ける。
+
+| 既存の対象 | 追加する変異 | 独立Expected |
+| --- | --- | --- |
+| **RS1／II-04** Sourceと検索 | 取得後にBranch、Source位置、Indexの世代が変わる | 古いPinと新Source、旧結果Snapshotと最新検索を分ける。不可知はそのまま |
+| **RS2／II-08** 部分取得 | Source Indexの一部が未取得、SQLのPredicateがOpaque | 不明な関係を「無し」としない。結果・候補母集団の被覆を示す |
+| **RS3／CV-01〜03** Table／Graph／KJ | 非表示だった候補を追加し順位を変更。別のCanvasでは同じEdgeを参照 | 選択済みEdgeのIDと表示位置を保ちつつ、関連候補の再評価が必要と分かる |
+| **RS4／CV-04〜06** 編集案 | Source改訂後に古い一セルPatchを再適用しようとする | Source／元byte／Model Revision／現Grantを再確認。旧案の無断適用なし |
+| **RS5／II-11** Export | 最新検索に新候補が増えた後、以前提出したSnapshotを確認 | 提出済みArtifactと最新検索・最新版Exportを混同せず、実byte／提出先を追える |
+
+先行して実施可能なのは、**二資料＋一Repositoryを用いたread-only比較**である。既存ツールによる手作業・SUI限定Source参照・TEI型付きProjection候補を同じ問いで比較し、見落とした候補、誤った「影響なし」、再調査の手数、元資料への復帰を記録する。実Writer／生成物の再利用／Provider間の完全同値性は、従来のE2以降の受入に残す。
+
+## 20. 結語
 
 SUIの長期構想は、旧SUIを完成させるための追加要件表ではない。**将来のTEI生成版SUIを新たに設計するための出発点**である。
 
