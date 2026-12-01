@@ -37,6 +37,10 @@ TEIの参照実装では標準CRUD・Native SQL・手書き処理について実
 
 [Repository探索構想第12節](01_Plans/sui_repository_source_exploration_vision.md)でも、元Edge ID・向き・属性とCanvasでの別配置を混同せず、宣言されていても表示に出ない関係を「不存在」と扱わない方針を明記しました。まずread-onlyで元資料への復帰を検証し、実Writer・独立再読はTEI側の後続ゲートで別に確認します。なお、TEI [PR #6476](https://github.com/hat47x/tei-platform/pull/6476)の生成方式・出力先切替は設計文書の前進であり、SUIの生成UIや正式Writerの完成を意味しません。
 
+**2026-12-01追補：探索結果の再評価とPinの意味**：[TEIの変更影響研究 GE-33〜50](https://github.com/hat47x/tei-platform/issues/2493#issuecomment-7306136965)と[StudioのSource一セルPreview PR #6477](https://github.com/hat47x/tei-platform/pull/6477)を照合し、[再構築計画第19節](01_Plans/sui_tei_reconstruction_distillation_plan.md)、[Repository探索構想第13節](01_Plans/sui_repository_source_exploration_vision.md)へ、**固定した対象・検索条件・結果Snapshotの独立性**と変更後の再資格化を追記しました。候補の追加や順位変更は、表示済みの対象が不変でも検索結果を失効させ得ます。Providerが宣言した依存が誤っていれば`retain`判定も誤り得るため、部分取得・Opaque依存・Source Revision・現在Grantを区別します。
+
+まずRS1〜RS3／II-04・08のread-only Fixtureとして、元資料への復帰、見落とした候補、変更後の再確認の手数を対照比較します。生成物の全面再ビルド、編集候補の正式保存、SUI→TEI正式Writerの完成は、この研究の成果としては主張しません。実Writer・別Reader再読は従来のE2以降のゲートを維持します。
+
 **旧版の保守Issueと以下の実装記録は、次期版の着手順とは異なります。** 旧方式による新機能実装は原則凍結し、再開後の採否は上記の縦断検証と実利用に従って決めます。
 
 旧SUIが受理した価値の定義と、当時の証拠の状態は、[ADR-0089](01_Plans/adr/ADR-0089-product-value-canon.md) に記録されています。
