@@ -33,6 +33,10 @@
 
 TEIの参照実装では標準CRUD・Native SQL・手書き処理について実PostgreSQLで6件の検証が成功しました。ただし、製品Runtime、生成画面、関係の全件性、別DBでの同等性、正式な認可まで成立したわけではありません。次期SUIの価値研究は読取・原資料復帰から始め、更新の試験は一意な対象に対する正式Writer・別Reader再読を独立に検証します。
 
+**2026-12-01：表・図・キャンバスの同一性と投影の欠落**：TEI [PR #6364](https://github.com/hat47x/tei-platform/pull/6364)のRule直接Read投影がmainへ統合された一方、[PR #6473](https://github.com/hat47x/tei-platform/pull/6473)では宣言`crossReferences`が一部のProjectionに反映されない現状が確認されました。また[TEI #6091](https://github.com/hat47x/tei-platform/issues/6091)では平行Edgeを表と図の往復で取り違えない合否条件が検討されています。[再構築計画第18節](01_Plans/sui_tei_reconstruction_distillation_plan.md)に**Source／意味Subject・Relation／投影入力・被覆／表示Occurrence／変更候補**の区別と、CV-01〜07の正負Fixtureを追記しました。
+
+[Repository探索構想第12節](01_Plans/sui_repository_source_exploration_vision.md)でも、元Edge ID・向き・属性とCanvasでの別配置を混同せず、宣言されていても表示に出ない関係を「不存在」と扱わない方針を明記しました。まずread-onlyで元資料への復帰を検証し、実Writer・独立再読はTEI側の後続ゲートで別に確認します。なお、TEI [PR #6476](https://github.com/hat47x/tei-platform/pull/6476)の生成方式・出力先切替は設計文書の前進であり、SUIの生成UIや正式Writerの完成を意味しません。
+
 **旧版の保守Issueと以下の実装記録は、次期版の着手順とは異なります。** 旧方式による新機能実装は原則凍結し、再開後の採否は上記の縦断検証と実利用に従って決めます。
 
 旧SUIが受理した価値の定義と、当時の証拠の状態は、[ADR-0089](01_Plans/adr/ADR-0089-product-value-canon.md) に記録されています。

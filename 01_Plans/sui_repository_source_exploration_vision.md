@@ -208,7 +208,23 @@ Repository全体をSUIへリンクすることと、その背後の各Provider�
 
 詳細な保証境界と負例は[TEI再構築・知見蒸留計画第17節](sui_tei_reconstruction_distillation_plan.md)へ集約する。SUI用のSQL実行器、第二の逆写像Engineや権限Hostは追加しない。
 
-## 12. 将来の採否と停止条件
+## 12. 複数ビューを巡っても元の関係を取り違えない（2026-12-01追補）
+
+RepositoryやTEIモデルの関係をSUIのTable・Tree・KJ・Constellationへ投影するとき、**意味上の関係と表示上の線・配置を分ける**。次期SUIの一つのItem／Subjectが複数の場所に現れることは、情報の重複でも業務上の二重登録でもない。
+
+TEIの[平行辺の表・図往復 #6091](https://github.com/hat47x/tei-platform/issues/6091)では、同じ始点・終点を持つ二本のEdgeの一方だけを選び、属性を変更したときに、もう一方を取り違えないための検証条件が課題になっている。次期SUIの最小Fixtureも、**元EdgeのID、向き、属性、選択したOccurrence、Source Revision**を別々に観測する。Canvasの別の位置に再表示したこと、Graphの線が重なったこと、同じラベルであることを元Edgeの同一性の証拠にしない。
+
+さらに[TEI三要素モデルのPR #6473](https://github.com/hat47x/tei-platform/pull/6473)は、型付き宣言`crossReferences`が一部の表示Projectionには入力されず、それでも未使用判定では使用と数えられるという現状を記録した。したがって、SUIでは「**元定義にある関係**」「**このViewが実際に表示した関係**」「**別の実行・検査で確認した関係**」を区別し、表示されない関係を自動的に不存在としない。SUIで推測した関連候補もTEIの正式な関係へ無断昇格させない。
+
+[TEI Rule直接Read PR #6364](https://github.com/hat47x/tei-platform/pull/6364)は2026-11-30にmain統合済みとなったため、前節の「未マージの候補」という記述は**当時の履歴**として残す。実SourceのRule定義位置を読み取る入口は前進した一方、Native SQLの全依存、入力Spanごとの証拠、実DB Readや現在のWriter権限には依然として別の検証が必要である。
+
+### SUIで最初に確かめる利用体験
+
+同じRepositoryの二本の関係線をキャンバスへ配置し、片方のSourceを開き、Tableで見ていたのと**同じ関係へ戻れるか**を確かめる。別のCanvasへ複製した表示の位置を変更しても元の関係IDは変わらないこと、未取得・欠落した関係があればそのことが分かることを確認する。
+
+最初はread-onlyの往復だけでよい。特定のEdgeを変更する案は、後からTEIの型付きOperationへつなぐ。実Writerの成功、変更後の独立再読、E2不変は[再構築計画のCV-01〜07](sui_tei_reconstruction_distillation_plan.md)で個別に検証する。これを理由に、SUI専用のGraph正本、第二のRelation ID発行器、Reader／Writer、異なるViewを常時同期する新Hostを先行導入しない。
+
+## 13. 将来の採否と停止条件
 
 Repositoryのリンク登録、モデル要素へのドリルダウン、改修案の作成、成果物の参照は同じ道筋で使う。各段階で本当に発想と改修に価値があるかを確認し、単なる索引の規模や解析した要素数を成功指標にしない。
 

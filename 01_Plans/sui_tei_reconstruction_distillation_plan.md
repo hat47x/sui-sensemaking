@@ -474,7 +474,60 @@ SUIでは一つのItemを複数のOccurrenceとして配置できる。同じこ
 
 これらは既存[RS0〜RS5](sui_repository_source_exploration_vision.md)、G0〜G4、E0〜E5の**補強条件**とする。新たなSUI用DB Provider、逆写像Engine、Operation Runtime、承認ワークフローは設けない。情報統合（SUI-I）の価値は読み取りだけでも独立評価できる一方、「元のデータを書き換えた」という製品主張は正式Writer・独立観測を要する。
 
-## 18. 結語
+## 18. 同じ意味を異なる表示で扱うための同一性と検証（2026-12-01追補）
+
+12月1日までのTEIの[標準ノード／表・図投影 #6091](https://github.com/hat47x/tei-platform/issues/6091)、[三要素モデルのCrossReferences調査 PR #6473](https://github.com/hat47x/tei-platform/pull/6473)、[Rule直接Read PR #6364](https://github.com/hat47x/tei-platform/pull/6364)、[型付きView変更候補 #2500](https://github.com/hat47x/tei-platform/issues/2500)を照合した。TEI側で進む共通構造の探索は、SUIのTree、KJ、Constellation、Tableの横断にも関係する。しかし、**TEIで投影できること、SUIの複数ビューに置けること、外部の正本を更新できることを一つの操作にしない**。
+
+### 18.1 何の同一性を保つのか
+
+| 区別する対象 | 何を同じとみなすか | 同じとみなさないもの |
+| --- | --- | --- |
+| **Source** | Repository／File／Section／RuleのLocator、観測したSource版、取得範囲 | 同じ本文・同じdigestだけで異なる出典や現在権限を同一視しない |
+| **意味Subject／Relation** | TEIで識別されたSubject、Rule、Data、関係定義と各Edgeのidentity | 表示名・同じラベル・同じ始終点だけでは一意にならない |
+| **投影の入力と被覆** | どの宣言・Referenceから、どのConsumerの関係表やGraphが生成されたか | 「宣言がある」「使用判定に現れる」「Projectionが読んだ」を同一視しない |
+| **表示上のOccurrence** | 同じItem／Subject／Relationを、どのCanvas・Tree・Tableのどこへ置いたか | 表示を複製しただけで意味Subjectや元Edgeを増やさない |
+| **変更候補／実Effect** | 選んだ元対象のID、元版、意図した差分、正式Operationの結果 | 表示上の座標・行番号・SelectionだけからWriter対象を確定しない |
+
+SUIのItemは多くの場所で表示され得るが、個々の表示Occurrenceは別の配置・解釈を持つ。同様にTEIでは、Relationの定義と、**同じ始終点・ラベルを持つ二つのEdge出現**を分ける必要がある。これらの語は現時点で共通の永続SchemaやID発行規約を確定するものではない。最初は既存TEI Reader／crossviewの実IDとSUIの元Item・Occurrenceの対応可能範囲を測る。
+
+### 18.2 「宣言はあるが表示に出ない」を欠落として明示する
+
+[TEI PR #6473](https://github.com/hat47x/tei-platform/pull/6473)は2026-11-30にmainへ統合され、三要素モデルの宣言済み`crossReferences`が4種類のProjectionの**入力に使われていない**現状を、独立Expectedとともに記録した。Function Operations等から導出される表示には出ない参照でも、`unusedData`では使用済みと数えられる場合がある。このPRは現状の検査・文書化であり、Projectionの動作を改めてはいない。
+
+したがって次期SUIでは、次の区別を維持する。
+
+- **Declared**：Source／型付き意味モデルにその関係が宣言されている。
+- **Projected**：このViewがその宣言を実際に入力として読取り、関係を表示した。
+- **Observed**：別の実Read・実行記録・検査で、その対象や利用を観測した。
+- **Unknown／Omitted**：このConsumerで扱えない、範囲外、未取得、あるいは投影時に落ちた。存在しない関係と決めつけない。
+
+上記は**出典・投影状態の説明語**であり、別のRelation型を四つ登録する提案ではない。Declaredの参照がProjectedに無い場合は、Canvas側で独自に補った線をTEIの正式なProjection結果と偽らない。必要なら原定義へ戻す。逆にProjectionに線が見えないことを未使用・未定義・無関係と断定しない。
+
+[TEI PR #6364](https://github.com/hat47x/tei-platform/pull/6364)は前回の未マージ状態から**2026-11-30にmain統合済み**となった。Ruleの宣言済み直接ReadとSource Index上のRule定義位置へつなぐ読取Projectionは前進したが、Query／Native SQL内部の推移的依存、各入力の厳密Span、実DB Read、Writer Grant、変更影響全体の保証ではない。この境界は[Repository探索構想](sui_repository_source_exploration_vision.md)の負例に引き続き適用する。
+
+### 18.3 SUI／TEI共通の小さな正負Fixture（検証案・NOT RUN）
+
+**二つのSource**に同じ表示名のNode `A`／`B` があり、一つのSourceでは同じ始点・終点・Relation型の**異なるEdge `E1`／`E2`**を持つ。E1は属性`note="first"`、E2は`note="second"`とする。さらに宣言済み相互参照`R3`を置くが、対象の三要素Projectionには出ないというケースを含める。
+
+| 検証 | 利用者が行うこと | 独立Expectedと拒否する誤り |
+| --- | --- | --- |
+| **CV-01 読み取り** | Repositoryから関係を検索し、Table／Graph／Constellationへ展開 | 同名別Sourceを自動合一しない。E1・E2のID・向き・属性を保持し、片方を消さない |
+| **CV-02 ビュー切替** | TableでE1を選び、Graphへ切り替え、別Canvasにも配置 | E1という元Edgeの参照と、各ViewのOccurrenceを区別する。E2の選択へ化けない |
+| **CV-03 投影欠落** | 宣言R3とProjectionを比較 | R3を「投影に使われていない」と示す。関係なし／使用されていないという確定判定をしない |
+| **CV-04 変更候補** | E1の属性だけを変える案を作る | 元Edge ID・Source版・選択時点を固定。E2の属性変更や業務Entity削除へ勝手に変換しない |
+| **CV-05 版の変化** | 提案作成後に元Sourceを変更する | 古い候補を現在の正式Writer対象へ無音で再束縛しない。必要な現在性照合を要求する |
+| **CV-06 正式保存と再読** | 将来、TEI側の認可済みOperationでE1を変更して再読する | 実Writerと独立Readerから**E1のみ**の意図した変更、E2不変を確認。表示だけの試験でPASSにしない |
+| **CV-07 原資料への帰還** | SUIの結論候補からE1/E2/R3の元定義へ戻る | 出典位置・版と取得状態に戻れる。Projection欠落・権限失効を隠さない |
+
+[TEI #6091](https://github.com/hat47x/tei-platform/issues/6091)では、平行辺の片方をTableで編集しGraphで再読した場合の**取り違えをどう合否判定するか**が、12月1日時点の仕様課題として残る。本節のCV-01〜07はSUI側の将来の比較Fixture候補であり、TEI側の正式なRQ-011検収、CI、既存Ownerの採択を代行しない。特にCV-06は現在のSUIの実装・テストではなく、将来の正式Writer接続後のGateである。
+
+### 18.4 UIや生成器の拡張を、意味の受理から切り離す
+
+TEI [PR #6476](https://github.com/hat47x/tei-platform/pull/6476)は、生成方式の選択、入力版の固定、出力先一式の切替、検収を扱う**設計文書**をmainへ統合した。これは、次期SUIのKJ・Tree・Table等をTEI生成UIへ展開する際にも、生成先の方式・入力・Artifactを区別する材料になる。
+
+SUIでは表示の種類を増やしただけで新しいCanonical意味型・Sourceの正本・独立Builderを増やさない。生成UIが一式で切り替わったことと、元Documentの保存、新しいMeaningの受理、外部の正式Effectは別に判断する。まずSUI-V／SUI-Iに有効な**表示の往復と原Sourceへの復帰**を検証し、意味保存や実更新が必要な部分だけをTEIの既存検収ゲートへつなぐ。
+
+## 19. 結語
 
 SUIの長期構想は、旧SUIを完成させるための追加要件表ではない。**将来のTEI生成版SUIを新たに設計するための出発点**である。
 
