@@ -45,6 +45,12 @@ TEIの参照実装では標準CRUD・Native SQL・手書き処理について実
 
 ただし、製品P0は引き続き[Issue #3441](https://github.com/hat47x/sui-sensemaking/issues/3441)のRaw原文→KJ Card→保存→別Process再読→現在Source復帰です。その後の価値比較は[Issue #3401](https://github.com/hat47x/sui-sensemaking/issues/3401)で定義したA：手動照合、B：Reader＋KJ、C：必要なTable／Timelineを追加した限定Viewを用い、既存IB／II／CVの負例で行います。読み取り価値の研究と、正式なWriter／Effectの受入を混同しません。
 
+**2026-12-02追補：依存の種類、指紋、現在資格、判断履歴**：[TEIの横断設計 #3791](https://github.com/hat47x/tei-platform/issues/3791#issuecomment-7320232612)を踏まえて、[再構築計画第21節](01_Plans/sui_tei_reconstruction_distillation_plan.md)に**読取り／計算／確定／資源／資格**の依存を区別し、Source再取得、導出結果の再計算、確定照会、待機、Grant再評価を別々に判断する条件を追加しました。同じ結果が再表示されても、過去のReceiptや現在の公開・編集資格が保証されたことにはしません。
+
+[TEI PR #6541](https://github.com/hat47x/tei-platform/pull/6541)では、モデル構造の指紋がDiagnostics・AuthorityLimits等を含まない契約が明示されました。[PR #6477](https://github.com/hat47x/tei-platform/pull/6477)の一セルSource Previewと[PR #6482](https://github.com/hat47x/tei-platform/pull/6482)のRule直接Read Inspectorはmain統合済みですが、正式Studio WriterやSource／AuthZの完全検証ではありません。[Repository探索構想第15節](01_Plans/sui_repository_source_exploration_vision.md)にも、旧Pin・判断履歴を保持しながら、現行Sourceと資格を確認する条件を反映しました。
+
+また[TEI PR #6549](https://github.com/hat47x/tei-platform/pull/6549)の文書・CIの不一致事例に基づき、日本語の仕様表現の修正と意味的な受入条件の変更を区別します。文面だけを固定した検査ではなく、原資料復帰・未取得の開示・対象試験の実行を確かめる方針です。**P0は引き続きSUI #3441のRaw→Card→保存→別Process再読→原文復帰であり、追加のWriter・再計算・資源制御をP0へ押し込みません。**
+
 **旧版の保守Issueと以下の実装記録は、次期版の着手順とは異なります。** 旧方式による新機能実装は原則凍結し、再開後の採否は上記の縦断検証と実利用に従って決めます。
 
 旧SUIが受理した価値の定義と、当時の証拠の状態は、[ADR-0089](01_Plans/adr/ADR-0089-product-value-canon.md) に記録されています。

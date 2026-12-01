@@ -254,7 +254,21 @@ SUIでGit Repository全体を参照しているとき、「このRuleが使うDa
 
 既存のSUI実装担当[Issue #3441](https://github.com/hat47x/sui-sensemaking/issues/3441)のRaw→Card→保存→別Process再読→元資料復帰が製品P0であることは変えない。上述はread-onlyの価値調査と将来の検証条件であり、独立したQuery Engine、索引の正本、更新HostをSUIに作る指示ではない。保証範囲と実証順序は[TEI再構築計画第20節](sui_tei_reconstruction_distillation_plan.md)へ集約する。
 
-## 15. 将来の採否と停止条件
+## 15. 元資料の同一性、依存の種類、開示資格を重ねて探索する（2026-12-02追補）
+
+Git Repositoryを調査しているとき、一つのRuleとDataのつながりが見つかれば、その根拠を持ったままKJやConstellationへ置ける。しかし、そのつながりを使って**再計算すること、改修を確定すること、外部AIへ送ること**は、いずれも別の条件を必要とする。
+
+[TEIの型付き依存研究](https://github.com/hat47x/tei-platform/issues/3791#issuecomment-7320232612)から、読取り・計算・確定・資源・資格の違いをSUIの探索時にも見失わない方針を取り込む。SUIに五種類の共通Edge型を必須化するのではなく、**何の判断に使う依存なのか**を、元Sourceや実行結果の出典とともに示せることを重視する。
+
+例えば、同じTEIモデルの構造指紋が変わらなくても、モデルの診断やAuthorityLimitsは変わり得る。[TEI PR #6541](https://github.com/hat47x/tei-platform/pull/6541)で明示されたとおり、それらは構造Fingerprintの計算対象から除かれる。したがって「モデル指紋が同じ」は、古い検索結果を現在も公開してよい、現在も編集できる、過去の改修候補をそのまま適用できるという根拠にはならない。
+
+[TEI PR #6482](https://github.com/hat47x/tei-platform/pull/6482)により、Ruleの宣言済み直接Readを一回のWorkspace Loadに結び付ける内部Inspectorは前進した。これは**宣言の読取Projection**であり、QueryやNative SQLの推移的な依存、実DB Read、現行Writer資格を網羅するものではない。SUIで関連線を見つけても、それらの未確認を「依存なし」と表示しない。
+
+**最初の比較**では、(1)原文を引用してCardに残す、(2)元Sourceの位置だけを変更する、(3)構造が同じまま現在の閲覧資格を変更する、(4)関連候補の条件だけを改める、というケースを扱う。元Cardの内容・当時の判断は残しながら、Source復帰・再取得・再計算・現在の開示資格の必要性を分けて説明できるかを観察する。外部Operationの確定・失敗・応答喪失はTEIの正式な実行結果照会へ委ねる。
+
+受入条件と技術的な限界は[TEI再構築・知見蒸留計画第21節](sui_tei_reconstruction_distillation_plan.md)へ集約する。旧SUIの新機能実装を再開したり、SUI専用の認可Authority・変更影響Engine・永続Claim Storeを追加したりするための提案ではない。
+
+## 16. 将来の採否と停止条件
 
 Repositoryのリンク登録、モデル要素へのドリルダウン、改修案の作成、成果物の参照は同じ道筋で使う。各段階で本当に発想と改修に価値があるかを確認し、単なる索引の規模や解析した要素数を成功指標にしない。
 
