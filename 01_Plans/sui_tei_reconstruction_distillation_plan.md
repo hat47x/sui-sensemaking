@@ -634,7 +634,60 @@ SUIの[Issue #3401 §7.4](https://github.com/hat47x/sui-sensemaking/issues/3401)
 
 一方、変更・承認・公開・外部送出は別の作用である。文書の版を固定したExportは外部DMSの正式承認と同じではない。SUIで選んだKJ Cardや関連候補をTEIのAccepted Meaningや正式な更新Operationに自動昇格しない。**読取の発見価値と、変更の正式受入は独立したゲートを維持する。**
 
-## 21. 結語
+## 21. 判断に必要な依存を型別に扱い、再評価と外部作用を切り離す（2026-12-02追補）
+
+[TEIの横断設計研究 #3791・第75段階](https://github.com/hat47x/tei-platform/issues/3791#issuecomment-7320232612)、[変更影響評価 #2582](https://github.com/hat47x/tei-platform/issues/2582)、[Rule直接Readの実Inspector接続 PR #6482](https://github.com/hat47x/tei-platform/pull/6482)、[モデル指紋の契約明示 PR #6541](https://github.com/hat47x/tei-platform/pull/6541)を照合した。前節まではSource・候補集合・版の依存を中心に扱ったが、**ある情報を判断に使えることと、その情報に基づいて処理を実行できることは異なる**。この差をSUIの表示・レビュー・改修案で説明できるようにする。
+
+### 21.1 「依存がある」の内訳を、作用別に説明する
+
+| 依存の意味 | SUIで見る例 | 再確認する内容 | 勝手に行わないこと |
+| --- | --- | --- | --- |
+| **読取り** | 原文の引用、Repositoryの宣言済みRelation、検索結果 | Source・Scope・取得時点・被覆・現在のRead資格 | 取得成功を全件性・現在性へ昇格 |
+| **計算** | 関連候補の順位、導出した集計や比較 | 入力集合と規則・演算版、粒度、再計算の必要性 | 計算候補の更新を業務上の再確定とみなす |
+| **確定** | 外部Operationの結果、SHO／TEIの正式反映 | Operation ID・対象・結果照会・Receipt・確定範囲 | ACK喪失や値の一致だけで確定・未確定を断定 |
+| **資源** | Providerの利用可能性、同時編集、実行枠 | 対象資源・競合・利用可能性 | 資源の待機解除を意味受理や実行成功とみなす |
+| **資格** | 閲覧、外部AI送出、Writer、公開、外部承認 | 利用者・目的・対象・Grant・現在版・受理Authority | 過去の許可・同じFingerprintを現在の資格へ流用 |
+
+ここでの五分類は**SUIでの影響説明のための設計候補**であり、TEI共通の新しい型やSUIの永続Schemaではない。TEI #3791の有限模型は、辺の種類を一種類へ潰した場合に誤ったready判定や過剰な再検査が起こることを観測した。ただし、**実Provider／製品UI／Owner受理までの結果ではない**。模型のreadyはその局所条件が満たされたことだけを示す。
+
+これまでの`retain/recheck/unknown`はQuery・Result等の**再評価要否**を表す。SUIではその結果を、Readの再取得、導出値の再計算、Operationの結果照会、資源待機、資格の再確認のうち**何をすべきか**に読み分ける。確定記録を再計算結果で上書きしたり、値が変わらないことを理由に現在Grantを省略したりしない。
+
+### 21.2 過去の判断と、現在その判断を利用できる資格を分ける
+
+例えば利用者が先週の資料を根拠に「この設計が最も近い」とCardへ書いた後、当該Sourceが改訂され、外部AIへの開示資格も失効したとする。そのCardの**過去の判断と引用した版**は消さない。一方、新しいAIセッションへ渡すContext Packや現行の設計変更候補には、Sourceの再取得、順位の再計算、開示資格の再確認を要求できる。何も再計算していない時点では、古い判断を無言で「現在も妥当」と表示しない。
+
+外部Writerの応答が失われた場合は別の問題である。TEIの[第72〜74段階の有限・SQLite模型](https://github.com/hat47x/tei-platform/issues/3791#issuecomment-7320112842)は、**要求後の値の一致、ACK、確定記録、現在値、現在開示資格が独立**であることを示した。SUIは「変更を依頼した」「結果を確認できない」「確定記録を照会した」を履歴として区別する。実Providerが同一ID再送の重複抑止を保証しない限り、SUIが判断履歴を表示しただけで自動再送・補償しない。
+
+### 21.3 Model Fingerprintは現在のSource資格やDisclosureを代表しない
+
+TEI [PR #6541](https://github.com/hat47x/tei-platform/pull/6541)は、`ThreeElementModel.ModelFingerprint`が**自身の値・Diagnostics・モデル各階層のAuthorityLimitsを指紋計算から除く**ことを公開文書と実装検査で明示した。構造が変われば指紋が動くが、診断結果やAuthorityLimitsだけが変わっても指紋は同じであり得る。これは**指紋が構造について何を識別するか**の契約であって、Source位置・取得版・現在Grant・外部への公開可能性を証明しない。
+
+また、[TEI PR #6482](https://github.com/hat47x/tei-platform/pull/6482)は一回のWorkspace LoadにRuleの直接Read、Model Revision、Source Indexの定義位置を束縛する内部Inspectorへ前進した（main統合済み）。ただし、`dependencyScope=declared-direct-only`、`transitiveStatus=unknown`の範囲であり、CLI／Studio表示、Native SQLの推移依存、実DBやWriterへ到達したとは主張できない。[Source一セルPreview PR #6477](https://github.com/hat47x/tei-platform/pull/6477)もmain統合済みだが、正式Wails Bridge・Shared Acceptance・独立Writerまでの受理を意味しない。
+
+SUIからTEI要素へ戻る際は、**意味対象の参照、同じLoadのSource位置と原文、構造Fingerprint、Model Revision、現在の開示・編集資格**を必要な操作に応じて分けて扱う。Fingerprintが一致することのみを根拠にSourceの旧Pin・編集候補・公開権限を再利用しない。
+
+### 21.4 実装を増やす前に、既存の負例で確かめる
+
+新しい試験体系や管理台帳は設けず、既存のR2（#3441）、RS、IB、II、CV、E0〜E5に次の観測を割り付ける。
+
+| 該当する既存ゲート | 変更を与えるもの | 独立Expected |
+| --- | --- | --- |
+| **R2／RS1** | Raw Sourceの版変更と、Cardに残した旧判断 | Cardと旧引用は保持。現在のSourceへ戻れなければstale／unresolvedと分かる |
+| **RS2／II-08** | 部分取得のまま集計条件だけが更新 | 取得範囲を完全化せず、必要な導出だけ再計算・再取得候補にする |
+| **RS3／CV-01〜03** | 一つのRelationの構造不変、別の候補集合を変更 | 元Edge／OccurrenceのIDを保持し、関連候補の再評価のみ区別する |
+| **RS4／CV-04〜06／E2以降** | Model Fingerprintが同じままAuthorityLimitsやSource位置を変更 | 古いGrant・Source Spanを現行のWriter資格としない。正式Writerの実受理は別検証 |
+| **RS5／II-11** | Export済みSnapshotの後にSourceの公開資格が失効 | 過去の提出版と現在の閲覧・再配布資格を区別し、権限外へSource存在を漏らさない |
+| **E2以降** | 外部OperationのACKだけ喪失 | 結果不明を維持し、正式結果照会／同一ID再送保証の確認なしに再Submitしない |
+
+第一段階はあくまで**R2：原文選択→Card→保存→別Process再読→原文復帰**である。再評価・Writer・外部EffectをR2の実装必須項目へ追加しない。まずread-onlyの比較で何が表示され、何が未確認かを検証し、正式変更が必要になった段階だけTEIのOwner・実Providerへ戻す。
+
+### 21.5 仕様の文章と検査の対応も、変化に耐えるようにする
+
+[TEI PR #6549](https://github.com/hat47x/tei-platform/pull/6549)は、文書中の「ガード29本」という**数を明記した主張**が、別セッションで「ガードが維持されている」という**数を含まない主張**へ変更された結果、旧文言を期待するCIだけが落ちた事例を記録した。仕様の意味・実装・検査を別々に照合し、正当な文面修正を直ちに機能退行とみなさない一方、検査対象が消えたときは空振りPASSにしない。
+
+SUIの設計原則を検査へ固定する際も、**主張そのもの・その根拠・確認する現象**を区別する。日本語の表現や節の移動に依存する文字列一致だけで「元Sourceへ戻れる」「未取得と不存在を分ける」「AI OFFで操作できる」等の意味的な受入を代替しない。数を明示するなら実測との一致を検査し、数がないなら保証したい対象の存在・実機能を検査する。文面が変わった場合は、旧検査を盲目的にPASSへ変えるのではなく、対応する受入条件を人が見直す。
+
+## 22. 結語
 
 SUIの長期構想は、旧SUIを完成させるための追加要件表ではない。**将来のTEI生成版SUIを新たに設計するための出発点**である。
 
